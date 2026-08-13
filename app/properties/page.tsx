@@ -5,11 +5,13 @@ import { PublicNavbar } from '@/components/layout/public-navbar';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { PropertyCard } from '@/components/property/property-card';
 import { FilterPanel, FilterState } from '@/components/property/filter-panel';
-import { MOCK_PROPERTIES } from '@/mock';
-import { Search, SlidersHorizontal, ArrowUpDown, X, Sparkles, Building2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Search, SlidersHorizontal, ArrowUpDown, X, Sparkles, Building2 } from 'lucide-react';
+import { useAppState } from '@/context/state-context';
 
 export default function PropertiesListingPage() {
+  const { properties } = useAppState();
+
   const [filters, setFilters] = useState<FilterState>({
     searchQuery: '',
     locality: 'ALL',
@@ -46,7 +48,7 @@ export default function PropertiesListingPage() {
 
   // Filter & Sort Logic
   const filteredProperties = useMemo(() => {
-    return MOCK_PROPERTIES.filter((prop) => {
+    return properties.filter((prop) => {
       // Show PUBLISHED properties by default for public marketplace
       if (prop.status !== 'PUBLISHED') return false;
 
@@ -111,7 +113,7 @@ export default function PropertiesListingPage() {
       // Default: newest
       return new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
     });
-  }, [filters]);
+  }, [filters, properties]);
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;

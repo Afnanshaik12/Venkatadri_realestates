@@ -22,9 +22,11 @@ import {
   Compass,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAppState } from '@/context/state-context';
 
 export default function HomePage() {
-  const publishedProperties = MOCK_PROPERTIES.filter((p) => p.status === 'PUBLISHED');
+  const { properties } = useAppState();
+  const publishedProperties = properties.filter((p) => p.status === 'PUBLISHED');
 
   const categories = [
     { name: 'Luxury Villas', count: '14 Available', type: 'Villa', icon: '🏡', image: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&q=80&w=600' },
