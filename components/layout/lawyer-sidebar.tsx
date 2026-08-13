@@ -21,7 +21,7 @@ export const LawyerSidebar = () => {
   const navItems = [
     { name: 'Dashboard', href: '/lawyer/dashboard', icon: LayoutDashboard },
     { name: 'Assigned Cases', href: '/lawyer/properties', icon: FileCheck, badge: '2' },
-    { name: 'Legal Verification Workspace', href: '/lawyer/verification', icon: ShieldAlert },
+    { name: 'Legal Verification Workspace', href: '/lawyer/verification/prop-001', icon: ShieldAlert },
     { name: 'Verification Reports', href: '/lawyer/reports', icon: FileSpreadsheet },
     { name: 'Notifications', href: '/lawyer/notifications', icon: Bell, badge: '1' },
     { name: 'Profile', href: '/lawyer/profile', icon: User },
