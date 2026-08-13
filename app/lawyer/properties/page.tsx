@@ -5,11 +5,12 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { MOCK_VERIFICATIONS, MOCK_PROPERTIES } from '@/mock';
+import { useAppState } from '@/context/state-context';
 import { Scale, FileCheck, ShieldAlert, ArrowUpRight } from 'lucide-react';
 
 export default function LawyerPropertiesPage() {
-  const verifications = MOCK_VERIFICATIONS.filter((v) => v.lawyerId === 'lwr-201');
+  const { verifications, properties } = useAppState();
+  const lawyerVerifications = verifications.filter((v) => v.lawyerId === 'lwr-201' || !v.lawyerId);
 
   return (
     <div className="space-y-6">
@@ -24,14 +25,14 @@ export default function LawyerPropertiesPage() {
       </div>
 
       <div className="space-y-4">
-        {verifications.map((ver) => {
-          const prop = MOCK_PROPERTIES.find((p) => p.id === ver.propertyId) || MOCK_PROPERTIES[0];
+        {lawyerVerifications.map((ver) => {
+          const prop = properties.find((p) => p.id === ver.propertyId) || properties[0];
           return (
             <Card key={ver.id} className="p-6">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <StatusBadge status={ver.status} />
+                    <StatusBadge status={prop.status || ver.status} />
                     <span className="text-xs font-mono text-slate-400">CASE ID: {ver.id.toUpperCase()}</span>
                     <span className="text-xs text-slate-500">• Assigned: {ver.assignedDate}</span>
                   </div>

@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { MOCK_PROPERTIES, MOCK_VERIFICATIONS } from '@/mock';
+import { useAppState } from '@/context/state-context';
 import { Scale, FileText, CheckCircle2, ShieldAlert, ArrowLeft, Lock, FileCheck, AlertCircle } from 'lucide-react';
 import { LegalChecklist } from '@/types';
 
@@ -14,16 +14,17 @@ export default function LawyerVerificationWorkspacePage() {
   const params = useParams();
   const propertyId = params?.id as string;
 
-  const [properties, setProperties] = useState(MOCK_PROPERTIES);
+  const { properties, verifications, approveVerification, updatePropertyStatus } = useAppState();
+
   const property = properties.find((p) => p.id === propertyId || p.slug === propertyId) || properties[0];
 
-  const initialVerification = MOCK_VERIFICATIONS.find((v) => v.propertyId === property.id) || {
+  const verification = verifications.find((v) => v.propertyId === property.id) || {
     id: `ver-${property.id}`,
     propertyId: property.id,
     lawyerId: 'lwr-201',
     lawyerName: 'Advocate Suresh Varma',
     assignedDate: '2026-08-01',
-    status: 'UNDER_VERIFICATION' as const,
+    status: property.status === 'APPROVED' ? ('APPROVED' as const) : ('UNDER_VERIFICATION' as const),
     checklist: {
       ownershipVerified: true,
       clearTitle: true,
@@ -42,10 +43,9 @@ export default function LawyerVerificationWorkspacePage() {
     ],
   };
 
-  const [checklist, setChecklist] = useState<LegalChecklist>(initialVerification.checklist);
-  const [privateNotes, setPrivateNotes] = useState(initialVerification.privateNotes);
-  const [publicSummary, setPublicSummary] = useState(initialVerification.publicSummary);
-  const [status, setStatus] = useState(initialVerification.status);
+  const [checklist, setChecklist] = useState<LegalChecklist>(verification.checklist);
+  const [privateNotes, setPrivateNotes] = useState(verification.privateNotes);
+  const [publicSummary, setPublicSummary] = useState(verification.publicSummary);
   const [toastMsg, setToastMsg] = useState('');
 
   const toggleCheckitem = (key: keyof LegalChecklist) => {
@@ -53,26 +53,17 @@ export default function LawyerVerificationWorkspacePage() {
   };
 
   const handleApprove = () => {
-    setStatus('APPROVED');
-    setProperties((prev) =>
-      prev.map((p) => (p.id === property.id ? { ...p, status: 'APPROVED', verified: true } : p))
-    );
+    approveVerification(property.id, privateNotes, publicSummary);
     showToast('Legal Title Approved! Property status updated to APPROVED (Eligible for Admin publishing).');
   };
 
   const handleHold = () => {
-    setStatus('HOLD');
-    setProperties((prev) =>
-      prev.map((p) => (p.id === property.id ? { ...p, status: 'HOLD' } : p))
-    );
+    updatePropertyStatus(property.id, 'HOLD');
     showToast('Case placed on HOLD. Additional documents requested from owner.');
   };
 
   const handleReject = () => {
-    setStatus('REJECTED');
-    setProperties((prev) =>
-      prev.map((p) => (p.id === property.id ? { ...p, status: 'REJECTED' } : p))
-    );
+    updatePropertyStatus(property.id, 'REJECTED');
     showToast('Legal title REJECTED due to title defects.');
   };
 
@@ -91,7 +82,7 @@ export default function LawyerVerificationWorkspacePage() {
           </Link>
           <div className="flex items-center gap-3">
             <h2 className="font-serif text-2xl font-bold text-slate-900">{property.title}</h2>
-            <StatusBadge status={status} />
+            <StatusBadge status={property.status} />
           </div>
           <p className="text-xs text-slate-500 mt-1">
             Owner: <strong className="text-slate-900">{property.ownerName}</strong> ({property.ownerPhone}) • Locality: {property.location.locality}
@@ -133,7 +124,7 @@ export default function LawyerVerificationWorkspacePage() {
               </span>
             </CardHeader>
             <CardContent className="space-y-3">
-              {initialVerification.documents.map((doc) => (
+              {verification.documents.map((doc) => (
                 <div key={doc.id} className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
                   <div className="flex items-center gap-3">
                     <FileText className="w-5 h-5 text-emerald-700 shrink-0" />

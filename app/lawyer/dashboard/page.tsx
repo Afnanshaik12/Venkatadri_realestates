@@ -5,11 +5,13 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { MOCK_VERIFICATIONS, MOCK_PROPERTIES } from '@/mock';
+import { useAppState } from '@/context/state-context';
 import { Scale, FileCheck, ShieldAlert, Clock, CheckCircle2, FileText, ArrowRight } from 'lucide-react';
 
 export default function LawyerDashboardPage() {
-  const lawyerVerifications = MOCK_VERIFICATIONS.filter((v) => v.lawyerId === 'lwr-201');
+  const { verifications, properties } = useAppState();
+
+  const lawyerVerifications = verifications.filter((v) => v.lawyerId === 'lwr-201' || !v.lawyerId);
 
   const pendingCount = lawyerVerifications.filter((v) => v.status === 'UNDER_VERIFICATION').length;
   const approvedCount = lawyerVerifications.filter((v) => v.status === 'APPROVED').length;
@@ -88,7 +90,7 @@ export default function LawyerDashboardPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {lawyerVerifications.map((ver) => {
-                const prop = MOCK_PROPERTIES.find((p) => p.id === ver.propertyId) || MOCK_PROPERTIES[0];
+                const prop = properties.find((p) => p.id === ver.propertyId) || properties[0];
                 return (
                   <tr key={ver.id} className="hover:bg-slate-50">
                     <td className="p-4 font-bold text-slate-900 max-w-xs truncate">
@@ -100,7 +102,7 @@ export default function LawyerDashboardPage() {
                     <td className="p-4 text-slate-700 font-medium">{prop.ownerName}</td>
                     <td className="p-4 text-slate-600">{ver.assignedDate}</td>
                     <td className="p-4">
-                      <StatusBadge status={ver.status} />
+                      <StatusBadge status={prop.status || ver.status} />
                     </td>
                     <td className="p-4 text-right">
                       <Link href={`/lawyer/verification/${prop.id}`}>
