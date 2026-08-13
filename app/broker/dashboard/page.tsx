@@ -5,15 +5,17 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { MOCK_PROPERTIES, MOCK_LEADS, MOCK_SITE_VISITS, MOCK_COMMISSIONS } from '@/mock';
-import { Building2, Users, Calendar, Coins, PlusCircle, ArrowRight, MessageCircle, Phone } from 'lucide-react';
+import { useAppState } from '@/context/state-context';
+import { Building2, Users, Calendar, Coins, PlusCircle, MessageCircle } from 'lucide-react';
 
 export default function BrokerDashboardPage() {
+  const { properties, leads, siteVisits, commissions } = useAppState();
+
   const brokerId = 'brk-101'; // Rajesh Sharma
-  const brokerProperties = MOCK_PROPERTIES.filter((p) => p.assignedBrokerId === brokerId || p.status === 'PUBLISHED');
-  const brokerLeads = MOCK_LEADS.filter((l) => l.brokerId === brokerId || !l.brokerId);
-  const brokerVisits = MOCK_SITE_VISITS.filter((sv) => sv.brokerId === brokerId);
-  const brokerCommissions = MOCK_COMMISSIONS.filter((c) => c.brokerId === brokerId);
+  const brokerProperties = properties.filter((p) => p.assignedBrokerId === brokerId || p.status === 'PUBLISHED');
+  const brokerLeads = leads.filter((l) => l.brokerId === brokerId || !l.brokerId);
+  const brokerVisits = siteVisits.filter((sv) => sv.brokerId === brokerId || !sv.brokerId);
+  const brokerCommissions = commissions.filter((c) => c.brokerId === brokerId);
 
   const totalEarned = brokerCommissions.reduce((acc, c) => acc + c.brokerCommissionAmount, 0);
 
@@ -80,7 +82,7 @@ export default function BrokerDashboardPage() {
         <CardHeader className="flex items-center justify-between">
           <CardTitle className="text-base flex items-center gap-2">
             <Users className="w-5 h-5 text-orange-600" />
-            Customer Buyer Leads Needing Action
+            Customer Buyer Leads Needing Action ({brokerLeads.length})
           </CardTitle>
           <Link href="/broker/leads" className="text-xs font-semibold text-orange-600 hover:underline">
             View All Leads →

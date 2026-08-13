@@ -2,11 +2,12 @@
 
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { MOCK_COMMISSIONS } from '@/mock';
+import { useAppState } from '@/context/state-context';
 import { Coins, CheckCircle2 } from 'lucide-react';
 
 export default function BrokerCommissionPage() {
-  const brokerCommissions = MOCK_COMMISSIONS.filter((c) => c.brokerId === 'brk-101');
+  const { commissions } = useAppState();
+  const brokerCommissions = commissions.filter((c) => c.brokerId === 'brk-101' || !c.brokerId);
   const totalEarned = brokerCommissions.reduce((acc, c) => acc + c.brokerCommissionAmount, 0);
 
   return (

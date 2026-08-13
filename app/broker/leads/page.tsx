@@ -5,54 +5,16 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { MOCK_LEADS, MOCK_SALES, MOCK_COMMISSIONS } from '@/mock';
+import { useAppState } from '@/context/state-context';
 import { Users, Phone, MessageCircle, Calendar, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import { LeadStatus } from '@/types';
 
 export default function BrokerLeadsPage() {
-  const [leads, setLeads] = useState(MOCK_LEADS);
+  const { leads, updateLeadStatus } = useAppState();
   const [toastMsg, setToastMsg] = useState('');
 
   const handleUpdateStatus = (leadId: string, newStatus: LeadStatus) => {
-    setLeads((prev) =>
-      prev.map((l) => (l.id === leadId ? { ...l, status: newStatus } : l))
-    );
-
-    if (newStatus === 'DEAL_CLOSED') {
-      const targetLead = leads.find((l) => l.id === leadId);
-      if (targetLead) {
-        MOCK_SALES.unshift({
-          id: `sale-${Math.floor(100 + Math.random() * 900)}`,
-          propertyId: targetLead.propertyId,
-          propertyTitle: targetLead.propertyTitle,
-          customerName: targetLead.customerName,
-          customerPhone: targetLead.customerPhone,
-          brokerId: 'brk-101',
-          brokerName: 'Rajesh Sharma',
-          finalSalePrice: 145000000,
-          displayPrice: targetLead.propertyPrice,
-          saleDate: new Date().toISOString().split('T')[0],
-          status: 'Confirmed',
-        });
-
-        MOCK_COMMISSIONS.unshift({
-          id: `comm-${Math.floor(1000 + Math.random() * 9000)}`,
-          saleId: `sale-${Date.now()}`,
-          propertyId: targetLead.propertyId,
-          propertyTitle: targetLead.propertyTitle,
-          brokerId: 'brk-101',
-          brokerName: 'Rajesh Sharma',
-          salePrice: 145000000,
-          companyCommissionPct: 2.0,
-          companyCommissionAmount: 2900000,
-          brokerCommissionPct: 1.0,
-          brokerCommissionAmount: 1450000,
-          paymentStatus: 'Approved',
-          payoutDate: new Date().toISOString().split('T')[0],
-        });
-      }
-    }
-
+    updateLeadStatus(leadId, newStatus);
     showToast(`Lead status updated to ${newStatus.replace(/_/g, ' ')}`);
   };
 

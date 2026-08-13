@@ -3,10 +3,12 @@
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { MOCK_LEADS } from '@/mock';
+import { useAppState } from '@/context/state-context';
 import { Kanban, ArrowRight } from 'lucide-react';
 
 export default function BrokerPipelinePage() {
+  const { leads } = useAppState();
+
   const stages = [
     { id: 'NEW', title: 'New Leads', color: 'border-t-sky-500' },
     { id: 'CONTACTED', title: 'Contacted', color: 'border-t-indigo-500' },
@@ -29,7 +31,7 @@ export default function BrokerPipelinePage() {
       {/* Kanban Columns */}
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 overflow-x-auto pb-4">
         {stages.map((stage) => {
-          const stageLeads = MOCK_LEADS.filter((l) => l.status === stage.id);
+          const stageLeads = leads.filter((l) => l.status === stage.id);
           return (
             <div key={stage.id} className="space-y-3 min-w-[200px]">
               <div className={`bg-white p-3 rounded-xl border border-slate-200 ${stage.color} border-t-4 shadow-xs flex items-center justify-between`}>

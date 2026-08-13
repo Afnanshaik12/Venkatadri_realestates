@@ -4,10 +4,11 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { useAppState } from '@/context/state-context';
 import { PlusCircle, CheckCircle2, ArrowLeft, Building2, MapPin, DollarSign } from 'lucide-react';
-import { MOCK_PROPERTIES, MOCK_NOTIFICATIONS } from '@/mock';
 
 export default function BrokerSubmitPropertyPage() {
+  const { addProperty } = useAppState();
   const [title, setTitle] = useState('');
   const [locality, setLocality] = useState('');
   const [propertyType, setPropertyType] = useState('Villa');
@@ -24,7 +25,7 @@ export default function BrokerSubmitPropertyPage() {
     setTimeout(() => {
       const newPropId = `prop-${Math.floor(100 + Math.random() * 900)}`;
 
-      MOCK_PROPERTIES.unshift({
+      addProperty({
         id: newPropId,
         title: title || `${locality} ${propertyType} Opportunity`,
         slug: `${locality.toLowerCase().replace(/\s+/g, '-')}-${newPropId}`,
@@ -57,17 +58,6 @@ export default function BrokerSubmitPropertyPage() {
         enquiriesCount: 0,
       });
 
-      MOCK_NOTIFICATIONS.unshift({
-        id: `notif-${Date.now()}`,
-        targetRole: 'ADMIN',
-        title: 'New Broker Property Opportunity Submitted',
-        message: `Rajesh Sharma submitted ${title || propertyType} in ${locality} for inspection audit.`,
-        type: 'ACTION',
-        read: false,
-        createdAt: new Date().toLocaleTimeString(),
-        linkUrl: '/admin/property-requests',
-      });
-
       setIsLoading(false);
       setIsSuccess(true);
     }, 1000);
@@ -90,7 +80,7 @@ export default function BrokerSubmitPropertyPage() {
 
       <Card className="p-6">
         {!isSuccess ? (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form noValidate onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                 Property Title <span className="text-rose-500">*</span>

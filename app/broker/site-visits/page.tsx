@@ -4,17 +4,15 @@ import React, { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { MOCK_SITE_VISITS } from '@/mock';
-import { Calendar, CheckCircle2, Clock, MapPin, XCircle } from 'lucide-react';
+import { useAppState } from '@/context/state-context';
+import { Calendar, CheckCircle2, Clock, MapPin } from 'lucide-react';
 
 export default function BrokerSiteVisitsPage() {
-  const [visits, setVisits] = useState(MOCK_SITE_VISITS);
+  const { siteVisits, updateSiteVisitStatus } = useAppState();
   const [toastMsg, setToastMsg] = useState('');
 
   const handleUpdateVisit = (visitId: string, newStatus: any) => {
-    setVisits((prev) =>
-      prev.map((v) => (v.id === visitId ? { ...v, status: newStatus } : v))
-    );
+    updateSiteVisitStatus(visitId, newStatus);
     setToastMsg(`Visit status marked as ${newStatus}`);
     setTimeout(() => setToastMsg(''), 3000);
   };
@@ -36,7 +34,7 @@ export default function BrokerSiteVisitsPage() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {visits.map((visit) => (
+        {siteVisits.map((visit) => (
           <Card key={visit.id} className="p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>

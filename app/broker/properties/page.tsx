@@ -5,16 +5,17 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { MOCK_PROPERTIES } from '@/mock';
+import { useAppState } from '@/context/state-context';
 import { Building2, Eye, MapPin } from 'lucide-react';
 
 export default function BrokerPropertiesPage() {
+  const { properties } = useAppState();
   const [activeTab, setActiveTab] = useState<'all' | 'published' | 'submitted' | 'sold'>('all');
 
   const brokerId = 'brk-101';
-  const properties = MOCK_PROPERTIES.filter((p) => p.assignedBrokerId === brokerId || p.status === 'PUBLISHED');
+  const brokerProperties = properties.filter((p) => p.assignedBrokerId === brokerId || p.status === 'PUBLISHED');
 
-  const filteredProperties = properties.filter((p) => {
+  const filteredProperties = brokerProperties.filter((p) => {
     if (activeTab === 'published') return p.status === 'PUBLISHED';
     if (activeTab === 'submitted') return p.status === 'SUBMITTED' || p.status === 'UNDER_VERIFICATION';
     if (activeTab === 'sold') return p.status === 'SOLD';
@@ -45,7 +46,7 @@ export default function BrokerPropertiesPage() {
           onClick={() => setActiveTab('all')}
           className={`px-3 py-1.5 rounded-lg transition-colors ${activeTab === 'all' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
         >
-          All Listings ({properties.length})
+          All Listings ({brokerProperties.length})
         </button>
         <button
           onClick={() => setActiveTab('published')}
