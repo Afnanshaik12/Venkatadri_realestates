@@ -42,6 +42,14 @@ export default function SellPropertyPage() {
       return;
     }
 
+    if (formData.ownerEmail && formData.ownerEmail.trim() !== '') {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(formData.ownerEmail.trim())) {
+        setErrorMsg('Please enter a valid email address (e.g. name@gmail.com)');
+        return;
+      }
+    }
+
     if (!formData.locality.trim() || !formData.expectedPrice) {
       setErrorMsg('Please complete location and expected price fields');
       return;
@@ -146,7 +154,7 @@ export default function SellPropertyPage() {
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full flex-1">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
           {!isSuccess ? (
-            <form onSubmit={handleSubmit} className="p-6 sm:p-10 space-y-6">
+            <form noValidate onSubmit={handleSubmit} className="p-6 sm:p-10 space-y-6">
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="font-serif text-xl font-bold text-slate-900">Property Details & Owner Contact</h3>
                 <p className="text-xs text-slate-500 mt-1">

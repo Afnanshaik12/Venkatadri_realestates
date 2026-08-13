@@ -86,7 +86,7 @@ export const RequestCallbackModal: React.FC<RequestCallbackModalProps> = ({
         </div>
 
         {!isSuccess ? (
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <form noValidate onSubmit={handleSubmit} className="p-6 space-y-4">
             {errorMsg && (
               <div className="p-2.5 rounded bg-rose-50 border border-rose-200 text-xs text-rose-700">
                 {errorMsg}

@@ -48,6 +48,14 @@ export const BookSiteVisitModal: React.FC<BookSiteVisitModalProps> = ({
       return;
     }
 
+    if (formData.email && formData.email.trim() !== '') {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(formData.email.trim())) {
+        setErrorMsg('Please enter a valid email address (e.g. name@gmail.com).');
+        return;
+      }
+    }
+
     setIsLoading(true);
 
     setTimeout(() => {
@@ -132,7 +140,7 @@ export const BookSiteVisitModal: React.FC<BookSiteVisitModalProps> = ({
 
         {/* Content Body */}
         {!isSuccess ? (
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <form noValidate onSubmit={handleSubmit} className="p-6 space-y-4">
             {errorMsg && (
               <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
                 {errorMsg}
